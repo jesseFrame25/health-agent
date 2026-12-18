@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health Agent · 健康手记</title>
+<link rel="stylesheet" href="/style.css">
+<!-- 延迟执行脚本，确保 app.js 绑定事件时页面元素已经存在。 -->
+<script defer src="/app.js"></script>
+<body>
+<!-- 集中定义可复用的矢量图标。页面和脚本通过 use 标签引用对应的编号。 -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="drop" viewBox="0 0 24 24"><path d="M12 2C8 7 5 11 5 15a7 7 0 0 0 14 0c0-4-3-8-7-13Z M9 15h6m-3-3v6"/></symbol>
+<symbol id="kid" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 11v1m6-1v1m-6 3q3 3 6 0M12 3q4 4-1 4"/></symbol>
+<symbol id="lift" viewBox="0 0 24 24"><path d="M2 10v4m3-7v10m3-12v14m8-14v14m3-12v10m3-7v4M8 12h8"/></symbol>
+<symbol id="leaf" viewBox="0 0 24 24"><path d="M5 18Q-1 5 21 3q0 20-16 15Zm-2 3L15 9"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21C10 19 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-8 11-10 13Z"/><path d="M3 11h5l2-4 3 8 2-4h6"/></symbol>
+<symbol id="water" viewBox="0 0 24 24"><path d="M12 2C10 6 4.5 11 4.5 15a7.5 7.5 0 1 0 15 0C19.5 11 14 6 12 2Z"/><path d="M8 15q0 3 3 3.5"/></symbol>
+<symbol id="steps" viewBox="0 0 24 24"><path d="M4 5q4 3 7 0l3 5q1 2 6 3 2 .5 2 4v2H2v-9Z M2 16h20M10 11l3-2m0 5 3-3"/></symbol>
+<symbol id="sleep" viewBox="0 0 24 24"><path d="M21 14A9.5 9.5 0 1 1 10 3 9 9 0 0 0 21 14Z M17 3v5m-2.5-2.5h5"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M10 5Q11 12 18 13Q11 14 10 21Q9 14 2 13Q9 12 10 5ZM19 2v6m-3-3h6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 10A9 9 0 1 1 5 18M3 4v6h6"/></symbol>
+</svg>
+<!-- 顶栏的连接状态在首次请求七天记录后更新。 -->
+<header><div class="wrap"><div class="brand"><i><svg><use href="#heart"/></svg></i> Health Agent</div><small id="status">正在连接</small><button id="account" hidden><b class="avatar"></b>个人档案</button><button id="logout" hidden>退出登录</button></div></header>
+<!-- 在确认登录状态之前隐藏健康看板。注册和登录共用一张表单。 -->
+<section id="gate" hidden>
+  <form id="credentials" class="panel">
+    <div id="welcome"></div>
+    <h1 id="authTitle">欢迎回来</h1>
+    <p id="authIntro">登录后查看你的健康手记</p>
+    <label>邮箱<input type="email" name="email" required maxlength="254" autocomplete="username" placeholder="you@example.com"></label>
+    <label>密码<input type="password" name="password" required minlength="8" maxlength="128" autocomplete="current-password" placeholder="至少 8 位"></label>
+    <label id="repeat" hidden>确认密码<input type="password" name="confirm" autocomplete="new-password" maxlength="128" placeholder="再次输入密码"></label>
+    <div id="authError" role="alert"></div>
+    <button class="primary" id="submitAuth">登录</button>
+    <button type="button" id="toggleAuth">没有账号？注册新账号</button>
+  </form>
+</section>
+<main class="wrap" hidden>
+<!-- 同一账号共用记录，切换版块只改变膳食资料和问答上下文。 -->
+<nav id="modes" aria-label="健康版块"></nav>
+<section id="overview">
+<div class="row heading"><div><div id="date"></div><h1>今日概览</h1></div><button id="edit" class="primary">＋ 记录数据</button></div>
+<!-- 留给 render 函数填入饮水、步数和睡眠三张卡片。 -->
+<div id="cards"></div>
+<div id="energy" class="row">
+  <div><strong id="estimate"></strong><p id="estimateNote"></p></div>
+  <button id="completeProfile"></button>
+</div>
+<!-- 资料直接来自当前账号可用的知识卡，离线也可阅读摘要。 -->
+<div id="reading" class="panel">
+  <div class="row"><h2 id="topic"></h2><button id="readGuide">查看资料 <svg><use href="#arrow"/></svg></button></div>
+  <p id="intro"></p>
+  <button id="balance" hidden>按份量换算钠和钾</button>
+</div>
+</section>
+<!-- 趋势面板由指标选项、日均值和可点击的七个日期列组成。 -->
+<div class="panel trend">
+<div class="row"><h2>近 7 天趋势</h2><div id="tabs"></div></div>
+<p id="mean"></p>
+<div id="chart"></div>
+<div class="hint">点击下方日期，可补记或修改当天数据</div>
+</div>
+<aside class="panel">
+<div class="row chatHead"><h2><svg><use href="#spark"/></svg> <span id="chatTitle">健康助手</span></h2><button id="resetChat" title="重新对话" aria-label="重新对话"><svg><use href="#reset"/></svg></button></div>
+<!-- 对话区使用 aria-live 通知屏幕阅读器有新消息，同时避免打断当前朗读。 -->
+<div id="history" aria-live="polite">
+<!-- 首次提问后隐藏欢迎内容，重置对话后重新显示。 -->
+<div id="hello">
+<svg class="mascot" viewBox="0 0 152 116" fill="none" aria-hidden="true">
+<ellipse cx="74" cy="104" rx="43" ry="6" fill="#dfefe7"/>
+<g stroke="#155745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M73 45Q76 16 48 16Q48 38 73 36" fill="#afe083"/>
+<path d="M74 35Q75 9 105 8Q101 36 74 35" fill="#63bd90"/>
+<path d="M74 35l16-14M73 36 60 25"/>
+<path d="M37 76q-17-9-16 2t21 13M108 73q23-22 21-6T106 91" fill="#95dcb9"/>
+<path d="M34 77Q36 36 74 36T115 78Q117 104 74 104T34 77Z" fill="#b7ebce"/>
+<path d="M43 76Q45 51 74 51T106 76Q107 95 74 95T43 76Z" fill="#fffdf3" stroke="none"/>
+<path d="M60 70v5m28-5v5" stroke-width="5"/><path d="M69 77q5 7 10 0"/>
+<path d="M53 81h5m32 0h5" stroke="#ffbd9e" stroke-width="4"/>
+</g><path fill="#efb943" d="M21 30q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M126 20q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8"/></svg>
+<h3 id="greeting">你好！</h3><p id="helloText"></p>
+<div id="suggest"></div></div>
+</div>
+<!-- 回车和点击发送都触发表单提交，问题长度与后端 Chat 模型一致。 -->
+<form id="ask"><input required maxlength="300" id="question" aria-label="询问健康助手" placeholder="问问健康助手…" autocomplete="off"><button class="primary" aria-label="发送"><svg><use href="#arrow"/></svg></button></form>
+<div class="hint">仅供日常习惯参考，不提供医疗诊断</div>
+</aside>
+</main>
+<!-- 今天和历史日期共用此弹窗。输入框的 name 对应后端 Entry 模型的三个字段。 -->
+<dialog><form id="log">
+<div class="row"><h2>记录数据</h2><button type="button" id="cancel" aria-label="取消">×</button></div>
+<p id="logDay"></p>
+<label>饮水量（ml）<input type="number" name="water" min="0" max="100000" placeholder="当天累计饮水量"></label>
+<label>步数（步）<input type="number" name="steps" min="0" max="500000" placeholder="当天累计步数"></label>
+<label>睡眠（小时）<input type="number" name="sleep" min="0" max="24" step="0.1" placeholder="前一晚睡眠时长"></label>
+<p>保存会替换当天记录，留空表示未记录。</p>
+<button class="primary">保存记录</button>
+</form></dialog>
+<!-- 档案只保存用户自填的数据，不根据身高推算步长。 -->
+<dialog id="profileDialog">
+  <form id="profile">
+    <div class="row"><h2>个人档案</h2><button type="button" id="closeProfile">稍后再说</button></div>
+    <p id="profileEmail"></p>
+    <label>昵称<input name="nickname" maxlength="24" placeholder="希望助手怎么称呼你"></label>
+    <div class="pair">
+      <label>身高（厘米）<input name="height" type="number" step="0.1" min="30" max="280" placeholder="如 175"></label>
+      <label>体重（公斤）<input name="weight" type="number" step="0.1" min="1" max="500" placeholder="如 65"></label>
+    </div>
+    <div class="pair">
+      <label>年龄（周岁）<input name="age" type="number" min="0" max="120" placeholder="如 22"></label>
+      <label>性别（用于能耗估算）<select name="sex"><option value="">暂不填写</option><option value="male">男</option><option value="female">女</option></select></label>
+    </div>
+    <div class="pair">
+      <label>日常活动量<select name="activity"><option value="">暂不填写</option><option value="inactive">很少活动</option><option value="low">轻度活动</option><option value="active">活跃</option><option value="very">非常活跃</option></select></label>
+      <label>关注方向<select name="focus"><option value="">一般健康</option><option value="wellness">亚健康调理</option></select></label>
+    </div>
+    <label class="check"><input name="special" type="checkbox">孕期或哺乳期（暂停成人能耗估算）</label>
+    <label>平均步长（厘米）<input name="stride" type="number" step="0.1" min="1" max="200" placeholder="走一步的距离，如 70"></label>
+    <p>档案选填，由本地模型参考。年龄按周岁手动更新。亚健康调理为自选偏好。<a id="formula" target="_blank" rel="noreferrer">日均能耗公式</a>适用于 19 岁及以上一般成人。</p>
+    <div id="profileError" role="alert"></div>
+    <button class="primary">保存档案</button>
+  </form>
+</dialog>
+<!-- 阅读面板与助手引用同源，数字工具仅在浏览器内计算。 -->
+<dialog id="library">
+  <div class="row"><h2 id="libraryTitle"></h2><button type="button" id="closeLibrary" aria-label="关闭资料">×</button></div>
+  <div id="articles"></div>
+</dialog>
+<dialog id="minerals">
+  <div class="row"><h2>钠钾份量换算</h2><button type="button" id="closeMinerals" aria-label="关闭换算">×</button></div>
+  <p>按包装上的每 100 克含量填写。未标示的项目请留空。</p>
+  <form id="portion">
+    <div class="pair">
+      <label>钠（毫克）<input type="number" name="sodium" min="0" max="100000" step="any" placeholder="如 400"></label>
+      <label>钾（毫克）<input type="number" name="potassium" min="0" max="100000" step="any" placeholder="如 250"></label>
+    </div>
+    <label>实际食用量（克）<input type="number" name="grams" min="0.1" max="10000" step="any" required value="100"></label>
+    <output id="portionResult" aria-live="polite"></output>
+  </form>
+  <p>钾不能抵消过量的钠。肾功能异常或服用影响血钾的药物时，请先咨询医生。<a href="https://www.who.int/zh/news-room/fact-sheets/detail/sodium-reduction" target="_blank" rel="noreferrer">食盐换算依据</a></p>
+</dialog>
+</body></html>

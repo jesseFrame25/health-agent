@@ -1,0 +1,7 @@
+[
+  {"topic":"water","keys":"饮水 喝水 补水 忘记 水杯 水量","text":"出门时带上可重复使用的水瓶，学习时放在手边。记下杯子的容量，每次喝完一杯就更新今天的总量。","url":"https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/index.html"},
+  {"topic":"steps","keys":"步数 散步 运动 走路 活动 久坐 步行","text":"挑一段熟悉的短路线，比如从食堂到图书馆，按自己舒适的节奏走一走。晚上把手机计步器的当日总步数记下来。","url":"https://www.cdc.gov/physical-activity/php/about/index.html"},
+  {"topic":"sleep","keys":"睡眠 早睡 熬夜 作息 入睡 睡觉 晚睡","text":"试试每天在相近的时间起床和上床。睡前半小时放下手机，给自己留一点安静的时间。","url":"https://www.cdc.gov/sleep/about/index.html"},
+  {"topic":"sleep","keys":"咖啡 咖啡因 浓茶 睡前 饮料","text":"如果想调整睡眠习惯，可以从下午和晚上避免咖啡因开始。记录饮用时间和当晚的睡眠，方便回顾。","url":"https://www.cdc.gov/sleep/about/index.html"},
+  {"topic":"sleep","keys":"卧室 环境 噪音 安静 房间 温度","text":"睡前检查房间是否安静、凉爽、让人放松。可以先从关闭不必要的声音提醒做起。","url":"https://www.cdc.gov/sleep/about/index.html"}
+]

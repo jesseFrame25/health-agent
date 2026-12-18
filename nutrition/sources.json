@@ -1,0 +1,54 @@
+{
+  "base1": {
+    "name": "平衡膳食八准则",
+    "url": "https://dg.cnsoc.org/article/04/J4-AsD_DR3OLQMnHG0-jZA.html"
+  },
+  "child": {
+    "name": "少盐少油，控糖限酒",
+    "url": "https://dg.cnsoc.org/article/04/ApX3_ozGTmSoqQaFFh5z_Q.html"
+  },
+  "kids": {
+    "name": "规律进餐与零食选择",
+    "url": "https://dg.cnsoc.org/article/04/wDCyy7cWSJCN6pwKHOo5Dw.html"
+  },
+  "kids2": {
+    "name": "学龄儿童膳食指南",
+    "url": "https://dghb.dg.gov.cn/zsjg/dzsjbyfkzzx/jkzt/xxws/content/post_4201245.html"
+  },
+  "senior": {
+    "name": "老年人膳食指南",
+    "url": "https://dg.cnsoc.org/article/04/Y7RZAtxgScyTLr_J9-y5Mg.html"
+  },
+  "gi": {
+    "name": "成人糖尿病食养指南·GI",
+    "url": "https://www.nhc.gov.cn/sps/c100088/202301/f01895a06c5349ef999f25da833c166d/files/1732844468278_20318.pdf#page=14"
+  },
+  "gii": {
+    "name": "食物 GI 分类表",
+    "url": "https://cdcp.gd.gov.cn/attachment/0/519/519695/4247361.pdf#page=15"
+  },
+  "dm": {
+    "name": "成人糖尿病食养指南问答",
+    "url": "https://www.nhc.gov.cn/wjw/c100378/202301/7faed9993c9b45aea158c5335346f282/files/1732844468167_10535.pdf#page=4"
+  },
+  "fat": {
+    "name": "成人肥胖食养指南",
+    "url": "https://www.nhc.gov.cn/sps/c100088/202312/3fbdf286857a4235be5749ca7a7b2ac9/files/1732845040999_78396.pdf#page=8"
+  },
+  "salt": {
+    "name": "世卫组织·减钠",
+    "url": "https://www.who.int/zh/news-room/fact-sheets/detail/sodium-reduction"
+  },
+  "kidney": {
+    "name": "美国国立卫生研究院·钾",
+    "url": "https://ods.od.nih.gov/factsheets/Potassium-HealthProfessional/"
+  },
+  "sport": {
+    "name": "美国国立卫生研究院·运动营养",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/"
+  },
+  "crea": {
+    "name": "梅奥诊所·肌酸",
+    "url": "https://www.mayoclinic.org/drugs-supplements-creatine/art-20347591"
+  }
+}

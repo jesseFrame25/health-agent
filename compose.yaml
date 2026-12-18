@@ -1,0 +1,29 @@
+# 固定项目名，避免随父目录变化而创建另一组容器和数据卷。
+name: jesse-health-agent
+services:
+  web:
+    # 以当前目录构建应用镜像，禁止从远程仓库拉取同名应用镜像。
+    build: .
+    image: jesse-health-agent:local
+    pull_policy: never
+    # 仅将容器的 8000 端口发布到本机回环地址的 7860 端口。
+    ports:
+      - "127.0.0.1:7860:8000"
+    # Docker Desktop 通过 host.docker.internal 访问 Mac 上运行的 Ollama。
+    # 地址仅在未设置时使用默认值，模型名未设置或为空时都使用默认值。
+    environment:
+      OLLAMA_URL: ${OLLAMA_URL-http://host.docker.internal:11434}
+      MODEL: ${MODEL:-deepseek-r1:8b}
+    volumes:
+      # 将项目专属数据卷挂载到 SQLite 数据库目录，容器重建后记录仍保留。
+      - records:/data
+    # 检查数据库连接，不调用会消耗计算资源的模型接口。
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 15s
+      timeout: 4s
+      retries: 3
+      start_period: 5s
+volumes:
+  # 在顶层声明服务引用的命名卷，普通的 compose down 不会删除它。
+  records:

@@ -1,0 +1,8 @@
+# 定义 HTTP 接口，配合 Pydantic 校验请求参数。
+fastapi==0.115.14
+# 启动并运行 FastAPI 应用的 ASGI 服务器。
+uvicorn==0.34.3
+# 提供 @tool 装饰器和 invoke 调用接口。
+langchain-core==0.3.86
+# 根据问题中的关键词对本地习惯卡片进行相关性排序。
+rank-bm25==0.2.2

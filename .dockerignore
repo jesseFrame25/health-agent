@@ -1,0 +1,8 @@
+# 默认排除全部文件，下面用感叹号重新纳入构建所需的源码、数据、页面和依赖清单。
+*
+!*.py
+!*.json
+!static/
+!requirements.txt
+
+!nutrition/

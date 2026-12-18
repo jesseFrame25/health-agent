@@ -1,0 +1,40 @@
+# 本地配置、认证材料
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.token
+secrets/
+
+# 健康记录、数据库副本及日志
+data/
+backups/
+exports/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.sql
+*.log
+*.bak
+
+# Python 环境和测试产物
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# 编辑器和系统文件
+.DS_Store
+.idea/
+.vscode/
+*.swp

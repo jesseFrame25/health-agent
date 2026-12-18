@@ -1,0 +1,187 @@
+*{box-sizing:border-box}
+/* 全局配色。组件通过 var() 复用主色、正文色、次要文字色和边框色。 */
+:root{--green:#17765c;--ink:#183c33;--muted:#697f78;--line:#e4ece6}
+body{margin:0;background:#f5f8f5;color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;letter-spacing:-1px}h2{font-size:19px}h3{font-size:21px}
+p,#date,small,.hint{color:var(--muted);font-size:14px}
+/* 统一线条图标的尺寸和笔触，保留欢迎页插画自身的填充与描边。 */
+svg:not(.mascot){width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+button,input{font:inherit;color:inherit;border:0;background:transparent}
+button{cursor:pointer;transition:filter .2s,background .2s;border-radius:10px;padding:7px;display:inline-flex;align-items:center;justify-content:center}
+button:hover{background:#eaf3ee;filter:brightness(.97)}
+button:disabled{cursor:wait;opacity:.65}
+.primary,.primary:hover,.brand i{background:var(--green);color:white}
+.primary{font-weight:600;padding:11px 18px;gap:5px}
+.primary:hover{filter:brightness(1.1)}
+/* 顶部和主体共用居中容器，在宽屏上限制最大宽度。 */
+.wrap{width:min(1180px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap,.brand,.row,h2,.top{display:flex;align-items:center;gap:10px}
+header .wrap{height:76px}
+.brand{font-size:22px;font-weight:700;letter-spacing:-.7px}
+.brand i,.avatar,.top i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px}
+.brand svg{width:26px;height:26px}
+#status{margin-left:auto;font-size:13px}
+#status:before{content:"";display:inline-block;width:7px;height:7px;background:#8a9691;border-radius:50%;margin-right:7px}
+#status.ok:before{background:#3fad7c}
+.avatar{border-radius:50%;background:#deeee2;margin-left:12px}
+/* 桌面端为左右两栏，左侧展示记录和趋势，右侧为聊天助手。 */
+main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(335px,1fr);gap:26px;padding:36px 0}
+.row{justify-content:space-between}
+.heading{margin-bottom:20px}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+/* 三个指标各自定义背景色和强调色，由卡片和图表柱子共同使用。 */
+.water{--bg:#e1f1fb;--color:#307faf}
+.steps{--bg:#fdf0d9;--color:#bc7119}
+.sleep{--bg:#ede9fb;--color:#7962b3}
+/* 卡片建立定位容器，裁切右下角超出边界的装饰图标。 */
+.card{padding:20px;display:block;background:var(--bg);text-align:left;position:relative;overflow:hidden;border-radius:20px}
+.card:hover{background:var(--bg)}
+.top{font-weight:600}
+.top i{background:#ffffffa6;color:var(--color)}
+.value{display:block;margin:17px 0 4px;font-size:14px}
+.value b{font-size:32px;letter-spacing:-1px;margin-right:6px}
+.card small{font-size:12px}
+.card .decor{position:absolute;right:-16px;bottom:-18px;height:100px;width:100px;color:var(--color);opacity:.09;stroke-width:1.1;transform:rotate(-12deg)}
+.panel,dialog{background:white;box-shadow:0 4px 16px #264b3805;border:1px solid var(--line);border-radius:22px}
+.trend{margin-top:22px;padding:26px}
+/* 指标切换栏，当前按钮通过脚本添加 on 类。 */
+#tabs{display:flex;background:#f2f6f3;border-radius:11px;padding:4px}
+#tabs button{font-size:13px;padding:5px 15px;color:var(--muted);border-radius:8px}
+#tabs .on{background:white;color:var(--green);font-weight:bold;box-shadow:0 1px 4px #193f3420}
+#mean{margin:12px 0 24px;font-size:13px}
+/* 横向均分七天。网格线间隔 42 像素，与下方 168 像素高的绘图区对应。 */
+#chart{height:204px;display:flex;background:repeating-linear-gradient(to bottom,#edf1ef 0 1px,transparent 1px 42px);position:relative}
+#chart button{flex:1;padding:0;display:flex;flex-direction:column;font-size:12px;color:var(--muted);border-radius:8px}
+#chart button:hover{background:#e9f4ee77}
+/* 柱子从底部向上增长，实际高度百分比由 app.js 根据最大值计算。 */
+#chart strong{height:168px;display:flex;align-items:end;width:36%;justify-content:center}
+#chart i{width:100%;background:var(--color);border-radius:7px 7px 0 0;position:relative;opacity:.85}
+#chart b{font-style:normal;position:absolute;left:50%;transform:translateX(-50%);top:-21px;color:var(--ink);font-weight:500}
+#chart span{margin-top:10px}
+#chart button:last-of-type span{color:var(--green);font-weight:bold}
+/* 空状态文字不接收指针事件，让用户仍可点击下方日期列补记。 */
+.empty{position:absolute;inset:30% 0 auto;text-align:center;color:var(--muted);font-size:14px;pointer-events:none}
+.empty span{display:inline-block;background:white;padding:5px 16px}
+.hint{text-align:center;font-size:12px;margin-top:14px}
+/* 聊天面板纵向排列，标题和输入区保持可见，历史消息区使用剩余高度。 */
+aside{display:flex;flex-direction:column;padding:22px;min-height:620px}
+.chatHead{padding-bottom:16px;border-bottom:1px solid var(--line)}
+h2 svg{color:var(--green)}
+#resetChat{color:var(--muted)}
+/* 让消息区在自身范围内滚动，避免长对话不断撑高页面。 */
+#history{height:0;flex:1;overflow:auto;padding:12px 0}
+#hello{text-align:center;padding:5px 0}
+.mascot{width:122px;margin:4px auto}
+#hello p{margin:7px 0 22px}
+#suggest button{width:100%;gap:9px;background:#f5f8f5;color:#34544a;margin-top:8px;padding:12px;font-size:14px}
+#suggest svg{color:var(--green);width:18px}
+#suggest svg:last-child{margin-left:auto}
+#ask{display:flex;align-items:center;border:1px solid #d7e4dc;padding:7px;border-radius:15px}
+#ask input{width:0;flex:1;outline:none;padding:0 7px}
+#ask:focus-within,input:focus{outline:2px solid #80bea7}
+#ask button{padding:9px}
+#ask svg{transform:rotate(-90deg)}
+/* 保留回复中的换行，允许连续长文本折行，避免气泡超出面板。 */
+.msg{width:fit-content;max-width:94%;padding:12px 15px;margin:8px 0;background:#f2f6f3;white-space:pre-wrap;border-radius:14px 14px 14px 2px;overflow-wrap:anywhere;font-size:14px;line-height:1.8}
+.me{margin-left:auto;background:var(--green);color:white;border-radius:14px 14px 2px}
+.msg small{display:block;font-size:11px;margin-top:6px}
+a{color:var(--green)}
+/* 记录弹窗跟随屏幕宽度缩放，背景遮罩由浏览器的 backdrop 伪元素提供。 */
+dialog{width:min(420px,92%);padding:26px;color:var(--ink)}
+dialog::backdrop{background:#142e2855}
+dialog p{margin:8px 0 18px;font-size:13px}
+dialog label{display:block;font-size:14px;font-weight:600}
+dialog input{display:block;width:100%;padding:12px;border:1px solid #dbe4de;border-radius:10px;margin:5px 0 15px;font-weight:400}
+dialog .primary{width:100%}
+#cancel{font-size:24px;padding:0 6px}
+/* 中等宽度下改为单列，将聊天面板放在趋势图下方。 */
+@media(max-width:960px){main{grid-template-columns:1fr;max-width:720px}aside{min-height:580px}}
+/* 手机端压缩文字、间距和图标，三项指标仍保持同排。 */
+@media(max-width:600px){
+header .wrap{height:62px}.brand{font-size:18px}.avatar{display:none}main{padding:20px 0;gap:16px}
+h1{font-size:24px}h2{font-size:16px}#date{font-size:12px}#edit{padding:9px 12px;font-size:14px}
+#cards{gap:7px}.card{padding:12px 8px;border-radius:14px}.top{gap:4px;font-size:13px}.top i{width:24px;height:24px;border-radius:7px}.top svg{width:16px}
+.value{font-size:11px;margin-top:10px}.value b{font-size:20px;margin-right:2px}.card small{font-size:11px}.card .decor{width:60px;height:60px}
+.trend,aside{padding:16px}.trend{margin-top:14px}#tabs button{font-size:12px;padding:5px 8px}#chart b{font-size:10px}
+}
+
+/* 身份确认之前隐藏看板，覆盖组件自身的 grid 和 flex 布局。 */
+[hidden]{display:none!important}
+#account{gap:8px;color:var(--green);font-weight:600}
+#account .avatar{margin:0;width:32px;height:32px}
+#logout,#closeProfile{color:var(--muted)}
+#gate{min-height:calc(100vh - 76px);display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at top,#ddf1e6,transparent 72%)}
+#credentials{width:min(400px,100%);padding:24px 34px;text-align:center;box-shadow:0 16px 50px #21513b0a}
+#welcome .mascot{width:95px;margin:0}
+#authIntro{margin:4px 0 24px}
+#credentials label{text-align:left;display:block;font-size:14px;font-weight:600}
+#credentials input{display:block;width:100%;padding:12px;border:1px solid #dbe4de;border-radius:10px;margin:5px 0 16px;font-weight:400}
+#submitAuth{width:100%}
+#toggleAuth{margin-top:14px;color:var(--green);font-size:14px}
+[role=alert]:not(:empty){color:#ab392d;font-size:14px;margin-bottom:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair label{min-width:0}
+#profileEmail,#greeting{overflow-wrap:anywhere}
+@media(max-width:600px){
+  #account,#logout{font-size:13px;padding:5px}
+  #status.ok{display:none}
+  #account{margin-left:auto}
+  header .wrap{gap:4px}
+  #credentials{padding:20px}
+  #gate{min-height:calc(100vh - 62px)}
+}
+
+/* 聊天内的变更预览。短屏可在消息区滚动，按钮过窄时自动换行。 */
+.draft{padding:12px;margin:9px 0;border:1px solid #b9dac9;border-radius:12px;background:white;color:var(--ink);font-variant-numeric:tabular-nums}
+.draft b{display:block;color:var(--green);margin-bottom:6px}
+.draft .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.draft button{font-size:13px;padding:7px 13px}
+
+/* 版块共用看板和助手。桌面助手跨两行，手机端把问答放到长趋势图前。 */
+main{padding-top:22px;gap:20px 26px;--accent:#17765c;--tint:#e6f4ec}
+main[data-mode=diabetes]{--accent:#236993;--tint:#e7f3fc}
+main[data-mode=child]{--accent:#98570e;--tint:#fff2d8}
+main[data-mode=muscle]{--accent:#674bb0;--tint:#f0ebfc}
+main[data-mode=fatloss]{--accent:#47752d;--tint:#edf5de}
+#modes{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:5px;background:white;border:1px solid var(--line);border-radius:17px}
+#modes button{gap:9px;padding:11px 0;border-radius:12px;color:#536b63;font-weight:500}
+#modes [aria-pressed=true]{background:var(--accent);color:white;font-weight:650}
+#energy{margin-top:16px;padding:12px 18px;background:var(--tint);border-radius:15px}
+#energy strong,#energy button,#readGuide,#balance,#suggest svg,.chatHead svg{color:var(--accent)}
+#energy p{font-size:12px;margin-top:2px;color:#52655d}
+#energy button,#readGuide,#balance{flex-shrink:0;font-size:13px;font-weight:600}
+#reading{padding:15px 23px;margin-top:16px}
+#reading h2{font-size:17px}
+#reading p{margin-top:3px}
+#readGuide{gap:6px;padding:6px 0}
+#readGuide svg{width:16px}
+#balance{background:var(--tint);margin-top:8px;padding:6px 12px}
+.trend{margin:0}
+#ask .primary,.me{background:var(--accent)}
+#profileDialog{width:min(490px,94%)}
+dialog select{display:block;width:100%;height:48px;border:1px solid #dbe4de;border-radius:10px;margin:5px 0 15px;padding:0 8px;font:inherit;font-weight:400;color:inherit;background:white}
+.check{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.check input{margin:0;width:16px;height:16px}
+#library{width:min(580px,94%)}
+#library button,#minerals button{font-size:21px}
+article{border-top:1px solid var(--line);padding:16px 0}
+article h3{font-size:17px}
+article p{font-size:15px;line-height:1.8;color:#405b52;margin-bottom:6px}
+article a{font-size:13px}
+#portionResult{display:block;padding:15px;background:#eff6eb;border-radius:10px}
+@media(min-width:961px){aside{grid-column:2;grid-row:2/4}.trend{grid-column:1;grid-row:3}}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}.trend{order:1}aside{height:610px}}
+@media(max-width:600px){
+  main{gap:14px;padding-top:14px}
+  #modes{gap:2px;padding:4px}
+  #modes button{flex-direction:column;font-size:12px;gap:5px;padding:8px 0}
+  #modes button:nth-child(2){white-space:nowrap;letter-spacing:-.6px}
+  #energy,#reading{padding:11px 13px;margin-top:12px}
+  #energy strong{font-size:13px}
+  #profileDialog{padding:18px}
+  dialog select{font-size:13px}
+}
+/* 低矮桌面视窗让对话输入框尽量留在屏内，滚动时面板随页面移动。 */
+@media(min-width:961px){aside{align-self:start;position:sticky;top:14px;height:clamp(590px,calc(100dvh - 194px),880px);min-height:590px}}
